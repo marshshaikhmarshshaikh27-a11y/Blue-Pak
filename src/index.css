@@ -34,15 +34,10 @@
   transform-style: preserve-3d;
 }
 
-/* Luxury Light Gradient Surfaces */
 .bg-luxury-canvas {
   background: radial-gradient(circle at 12% 15%, rgba(219, 234, 254, 0.72), transparent 45%),
               radial-gradient(circle at 88% 25%, rgba(245, 222, 189, 0.65), transparent 48%),
               linear-gradient(160deg, #fcfaf4 0%, #f2f6fc 50%, #f7efe0 100%);
-}
-
-.bg-brand-gradient {
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 38%, #8b5a2b 76%, #c58b46 100%);
 }
 
 @keyframes splashLogoPop {
@@ -65,9 +60,38 @@
   100% { transform: scaleX(1); }
 }
 
-@keyframes floatSlow {
-  0%, 100% { transform: translate3d(0, 0px, 0); }
-  50% { transform: translate3d(0, -10px, 0); }
+@keyframes heroTextEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.06) translate3d(-1%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes auroraDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.12);
+    opacity: 0.72;
+  }
 }
 
 @keyframes shimmerSweep {
@@ -79,12 +103,16 @@
   animation: splashLogoPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.animate-splash-bar {
-  animation: splashProgress 1.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+.animate-hero-text {
+  animation: heroTextEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-float-slow {
-  animation: floatSlow 5.5s ease-in-out infinite;
+.animate-ken-burns {
+  animation: heroKenBurns 14s ease-in-out infinite;
+}
+
+.animate-aurora-drift {
+  animation: auroraDrift 8s ease-in-out infinite;
 }
 
 .shimmer-btn {
@@ -117,19 +145,4 @@
 ::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, #2563eb, #8b5a2b);
   border-radius: 9999px;
-}
-
-html {
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-}
-
-body {
-  overflow-x: hidden;
-  margin: 0;
-}
-
-img {
-  max-width: 100%;
-  height: auto;
 }

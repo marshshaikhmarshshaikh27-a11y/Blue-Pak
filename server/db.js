@@ -108,7 +108,6 @@ db.exec(`
   );
 `);
 
-// Safe migrations for existing DBs
 const orderCols = db.prepare('PRAGMA table_info(orders)').all().map((c) => c.name);
 if (!orderCols.includes('payment_method')) {
   db.exec("ALTER TABLE orders ADD COLUMN payment_method TEXT NOT NULL DEFAULT 'Cash on Delivery'");
@@ -139,11 +138,21 @@ const CREAM_VARIANTS = (halfLiterPrice, fullLiterPrice) => [
 ];
 
 export function seedDatabase() {
-  const adminExists = db.prepare('SELECT id FROM users WHERE email = ?').get('admin@bluepak.com');
-  if (!adminExists) {
+  const adminUser = db.prepare("SELECT * FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1").get();
+  if (!adminUser) {
     db.prepare(
       'INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, ?)'
-    ).run('admin@bluepak.com', 'Blue-Pak Master Admin', hashPassword('BluePak@2026'), 'admin');
+    ).run('admin@bluepak.com', 'Blue-Pak Master Admin', hashPassword('bluepak123'), 'admin');
+    db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('admin_easy_pw_v1', '1')").run();
+  } else {
+    const migratedPw = db.prepare("SELECT value FROM settings WHERE key = 'admin_easy_pw_v1'").get();
+    if (!migratedPw) {
+      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(
+        hashPassword('bluepak123'),
+        adminUser.id
+      );
+      db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('admin_easy_pw_v1', '1')").run();
+    }
   }
 
   const defaultSettings = {
@@ -165,9 +174,10 @@ export function seedDatabase() {
     insertSetting.run(k, v);
   }
 
-  // Ensure Shaks Cream is removed from any existing database
+  // Ensure Shaks Cream & old Shaks Cream hero slides are completely removed
   db.prepare("DELETE FROM products WHERE slug = 'shaks-cream' OR LOWER(name) LIKE '%shaks%'").run();
   db.prepare("DELETE FROM order_items WHERE LOWER(product_name) LIKE '%shaks%'").run();
+  db.prepare("DELETE FROM hero_slides WHERE image_url = '/images/hero-cream.jpg' OR LOWER(title) LIKE '%shaks%'").run();
 
   const productCount = db.prepare('SELECT COUNT(*) AS count FROM products').get().count;
   if (productCount === 0) {
@@ -194,18 +204,18 @@ export function seedDatabase() {
         name: 'Unsalted Butter',
         slug: 'unsalted-butter',
         category: 'Butter',
-        subtitle: 'Pure Baker’s Gold Sweet Cream Butter',
+        subtitle: 'HR Foods Pure Butter Blend — Unsalted',
         description:
-          'Unadulterated sweet-cream richness with zero added salt, giving pastry chefs and home bakers total flavor control. Available in 50gm, 100gm, 200gm, Half Kg & 1 Kg.',
+          'Made from daily gathered cream and properly pasteurized for flaky croissants, cookies, muffins, and pastries. Available in 50gm, 100gm, 200gm, Half Kg & 1 Kg.',
         price: 500,
         weight: '200gm Foil Block',
         badge: "Chef's Choice",
-        image_url: '/images/hero-asli-butter.jpg',
+        image_url: '/images/hero-hr-butter-blend.jpg',
         stock: 115,
         featured: 1,
         rating: 4.9,
         accent_color: '#9A6324',
-        nutrition_json: JSON.stringify({ fat: '82.5%', moisture: '16%', origin: 'Sweet Cream Grade A', salt: '0g Unsalted' }),
+        nutrition_json: JSON.stringify({ fat: '82.5%', moisture: '16%', origin: 'Daily Gathered Cream', salt: '0g Unsalted' }),
         variants_json: JSON.stringify(BUTTER_VARIANTS(260)),
       },
       {
@@ -248,19 +258,37 @@ export function seedDatabase() {
         name: 'Whipping Cream',
         slug: 'whipping-cream',
         category: 'Cream',
-        subtitle: '35% Dairy Fat High-Peak Patisserie Cream',
+        subtitle: 'Golden Prime Whip — High Heat-Resistance',
         description:
-          'Formulated for bakers, patisseries, and dessert artisans. Whips rapidly into glossy, rock-steady stiff peaks. Choose Half Liter (500ml) or Full Liter (1L).',
+          'Extra over-run professional whip topping cream with high heat-resistance and zero milk fat separation. Choose Half Liter (500ml) or Full Liter (1L).',
         price: 520,
         weight: 'Half Liter (500ml)',
-        badge: '35% Milk Fat',
-        image_url: '/images/card-cream-bowl.jpg',
+        badge: 'Extra Over-Run',
+        image_url: '/images/whipping-cream-prime.jpg',
         stock: 130,
         featured: 1,
         rating: 4.9,
-        accent_color: '#1D4ED8',
-        nutrition_json: JSON.stringify({ fat: '35%', stability: 'High Stiff Peaks', origin: 'UHT Pure Dairy Cream', sizes: 'Half & Full Liter' }),
+        accent_color: '#7E22CE',
+        nutrition_json: JSON.stringify({ overrun: 'Extra High', resistance: 'High Heat-Resistance', storage: 'Keep Frozen -18°', sizes: 'Half & Full Liter' }),
         variants_json: JSON.stringify(CREAM_VARIANTS(520, 960)),
+      },
+      {
+        name: 'Gold Whip',
+        slug: 'gold-whip',
+        category: 'Cream',
+        subtitle: 'Green Valley Gold Whip — Excellent Stability Cream',
+        description:
+          'Green Valley Dairy Product & Foods Gold Whip crafted for patisserie stability, high heat-resistance, and rich velvety peaks. Available in Half Liter (500ml) & Full Liter (1L).',
+        price: 550,
+        weight: 'Full Liter (1L)',
+        badge: 'Gold Reserve',
+        image_url: '/images/hero-gold-whip.jpg',
+        stock: 120,
+        featured: 1,
+        rating: 5.0,
+        accent_color: '#D97706',
+        nutrition_json: JSON.stringify({ stability: 'Excellent Peaks', resistance: 'High Heat-Resistance', origin: 'Green Valley Dairy', sizes: 'Half & Full Liter' }),
+        variants_json: JSON.stringify(CREAM_VARIANTS(550, 1020)),
       },
     ];
 
@@ -302,11 +330,21 @@ export function seedDatabase() {
       'GREEN VALLEY GOLD WHIP • NET WT 1KG',
       'Gold Whip High-Stability Cream',
       'Excellent whipping stability and high heat-resistance crafted for patisserie chefs, cakes, and fresh fruit desserts.',
-      'Explore Whipping Cream',
-      insertedIds['whipping-cream'],
+      'Explore Gold Whip',
+      insertedIds['gold-whip'],
       '/images/hero-gold-whip.jpg',
       '#D97706',
       1
+    );
+    insertSlide.run(
+      'GOLDEN PRIME WHIP • EXTRA OVER-RUN',
+      'Prime Whipping Topping Cream',
+      'For the professionals — extra over-run, high heat-resistance whipping cream for bakery cakes and desserts.',
+      'Explore Whipping Cream',
+      insertedIds['whipping-cream'],
+      '/images/whipping-cream-prime.jpg',
+      '#9333EA',
+      2
     );
     insertSlide.run(
       'H.R FOODS • 1000GMS UNSALTED BUTTER BLEND',
@@ -316,22 +354,12 @@ export function seedDatabase() {
       insertedIds['unsalted-butter'],
       '/images/hero-hr-butter-blend.jpg',
       '#C58B46',
-      2
-    );
-    insertSlide.run(
-      '100% PURE DAIRY CREAM • HALF LITER & FULL LITER',
-      'Rich & Velvety Blue-Pak Cream',
-      'Churned from pure farm-fresh milk into thick, luminous dairy cream — crafted for indulgent desserts and gourmet cooking.',
-      'Explore Cream Series',
-      insertedIds['whipping-cream'],
-      '/images/hero-cream.jpg',
-      '#F59E0B',
       3
     );
     insertSlide.run(
       'H.R FOODS • 50GM TO 1 KG PURE BUTTER',
       'Asli Pure Farm-Churned Butter',
-      'Properly pasteurized from daily gathered cream into 50gm, 100gm, 200gm, Half Kg & 1 Kg golden blocks for artisan baking and wholesome tables.',
+      'Pasteurized daily from fresh gathered cream into 50gm, 100gm, 200gm, Half Kg & 1 Kg golden blocks for artisan baking and wholesome tables.',
       'Shop Pure Butters',
       insertedIds['unsalted-butter'],
       '/images/hero-asli-butter.jpg',
@@ -392,12 +420,12 @@ export function seedDatabase() {
         'Meezan Bank Transfer',
         'MZN-984210',
         'Bakery wholesale sample order',
-        2670,
+        2200,
         'Shipped',
         daysAgo(2)
       );
       insertItem.run(o2.lastInsertRowid, insertedIds['unsalted-butter'], 'Unsalted Butter', 'Half Kg (500gm)', 1, 1180);
-      insertItem.run(o2.lastInsertRowid, insertedIds['whipping-cream'], 'Whipping Cream', 'Full Liter (1L)', 1, 960);
+      insertItem.run(o2.lastInsertRowid, insertedIds['gold-whip'], 'Gold Whip', 'Full Liter (1L)', 1, 1020);
 
       const o3 = insertOrder.run(
         'BP-2026-1043',
@@ -435,7 +463,58 @@ export function seedDatabase() {
       insertItem.run(o4.lastInsertRowid, insertedIds['salted-butter'], 'Salted Butter', '1 Kg', 1, 2200);
     }
   } else {
-    // Ensure existing products also get default variants if empty
+    // Sync existing DB with updated images and Gold Whip product
+    db.prepare("UPDATE products SET image_url = '/images/hero-hr-butter-blend.jpg' WHERE slug = 'unsalted-butter'").run();
+    db.prepare("UPDATE products SET image_url = '/images/whipping-cream-prime.jpg' WHERE slug = 'whipping-cream'").run();
+
+    const goldWhipExists = db.prepare("SELECT id FROM products WHERE slug = 'gold-whip'").get();
+    let goldWhipId = goldWhipExists?.id;
+    if (!goldWhipExists) {
+      const info = db
+        .prepare(
+          `INSERT INTO products (
+            name, slug, category, subtitle, description, price, weight,
+            badge, image_url, stock, featured, rating, accent_color, nutrition_json, variants_json
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .run(
+          'Gold Whip',
+          'gold-whip',
+          'Cream',
+          'Green Valley Gold Whip — Excellent Stability Cream',
+          'Green Valley Dairy Product & Foods Gold Whip crafted for patisserie stability, high heat-resistance, and rich velvety peaks. Available in Half Liter (500ml) & Full Liter (1L).',
+          550,
+          'Full Liter (1L)',
+          'Gold Reserve',
+          '/images/hero-gold-whip.jpg',
+          120,
+          1,
+          5.0,
+          '#D97706',
+          JSON.stringify({ stability: 'Excellent Peaks', resistance: 'High Heat-Resistance', origin: 'Green Valley Dairy', sizes: 'Half & Full Liter' }),
+          JSON.stringify(CREAM_VARIANTS(550, 1020))
+        );
+      goldWhipId = info.lastInsertRowid;
+    }
+
+    const primeSlide = db.prepare("SELECT id FROM hero_slides WHERE image_url = '/images/whipping-cream-prime.jpg'").get();
+    if (!primeSlide) {
+      const whipProd = db.prepare("SELECT id FROM products WHERE slug = 'whipping-cream'").get();
+      db.prepare(
+        `INSERT INTO hero_slides (eyebrow, title, subtitle, cta_text, product_id, image_url, theme_accent, sort_order, active)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`
+      ).run(
+        'GOLDEN PRIME WHIP • EXTRA OVER-RUN',
+        'Prime Whipping Topping Cream',
+        'For the professionals — extra over-run, high heat-resistance whipping cream for bakery cakes and desserts.',
+        'Explore Whipping Cream',
+        whipProd?.id || goldWhipId,
+        '/images/whipping-cream-prime.jpg',
+        '#9333EA',
+        2
+      );
+    }
+
     const existing = db.prepare('SELECT id, category, price, variants_json FROM products').all();
     const upd = db.prepare('UPDATE products SET variants_json = ? WHERE id = ?');
     for (const row of existing) {

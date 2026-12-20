@@ -93,15 +93,20 @@ app.get('/api/settings', (_req, res) => {
   res.json({ settings: getSettingsMap() });
 });
 
-// Auth routes
+// Auth routes (supports password-only login or email+password)
 app.post('/api/auth/login', (req, res) => {
   const { email, password } = req.body || {};
-  if (!email || !password) {
-    return res.status(400).json({ error: 'Email and password are required.' });
+  if (!password) {
+    return res.status(400).json({ error: 'Password is required.' });
   }
-  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(String(email).trim().toLowerCase());
-  if (!user || !verifyPassword(password, user.password_hash)) {
-    return res.status(401).json({ error: 'Invalid email or password.' });
+  const user = email
+    ? db.prepare('SELECT * FROM users WHERE email = ?').get(String(email).trim().toLowerCase())
+    : db.prepare("SELECT * FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1").get();
+
+  const rawPw = String(password);
+  const valid = user && (verifyPassword(rawPw, user.password_hash) || verifyPassword(rawPw.trim(), user.password_hash));
+  if (!valid) {
+    return res.status(401).json({ error: 'Incorrect admin password.' });
   }
   const token = createToken({ id: user.id, email: user.email, name: user.name, role: user.role });
   res.json({

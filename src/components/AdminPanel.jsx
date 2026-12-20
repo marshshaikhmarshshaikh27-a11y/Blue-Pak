@@ -19,16 +19,17 @@ import {
   BarChart3,
   KeyRound,
   MapPin,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 const PRESET_IMAGES = [
   { label: 'Gold Whip Cream (1Kg)', url: '/images/hero-gold-whip.jpg' },
-  { label: 'HR Foods Butter Blend', url: '/images/hero-hr-butter-blend.jpg' },
+  { label: 'Golden Prime Whipping Cream', url: '/images/whipping-cream-prime.jpg' },
+  { label: 'HR Foods Unsalted Butter Blend', url: '/images/hero-hr-butter-blend.jpg' },
   { label: 'Butter Curl', url: '/images/card-butter-curl.jpg' },
   { label: 'Creamy Butter Toast', url: '/images/card-creamy-butter.jpg' },
   { label: 'White Butter Handi', url: '/images/card-white-butter.jpg' },
-  { label: 'Cream Strawberry Bowl', url: '/images/card-cream-bowl.jpg' },
-  { label: 'Blue-Pak Cream Pack', url: '/images/hero-cream.jpg' },
   { label: 'Asli Pure Butter', url: '/images/hero-asli-butter.jpg' },
   { label: 'Blue-Pak Butter Packs', url: '/images/hero-bluepak-butter.jpg' },
 ];
@@ -58,7 +59,8 @@ const EMPTY_PRODUCT = {
 export default function AdminPanel({ onBackToStore, onDataChanged }) {
   const [token, setToken] = useState(() => localStorage.getItem('bluepak_admin_token') || '');
   const [user, setUser] = useState(null);
-  const [loginForm, setLoginForm] = useState({ email: '', password: '' });
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [authChecking, setAuthChecking] = useState(Boolean(localStorage.getItem('bluepak_admin_token')));
 
@@ -86,7 +88,7 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
     subtitle: '',
     cta_text: 'EXPLORE PRODUCT',
     product_id: '',
-    image_url: '/images/hero-cream.jpg',
+    image_url: '/images/hero-gold-whip.jpg',
     theme_accent: '#C58B46',
   });
 
@@ -150,13 +152,14 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(loginForm),
+        body: JSON.stringify({ password: loginPassword }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Login failed');
       localStorage.setItem('bluepak_admin_token', data.token);
       setToken(data.token);
       setUser(data.user);
+      setLoginPassword('');
     } catch (err) {
       setLoginError(err.message);
     }
@@ -403,44 +406,47 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#5C4033]">Admin Email</label>
-              <input
-                type="email"
-                required
-                value={loginForm.email}
-                onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
-                placeholder="admin@bluepak.com"
-                className="w-full rounded-xl border border-[#8B5A2B]/20 bg-[#FBF8F1] px-4 py-3 text-sm text-[#2B1D14] outline-none focus:border-[#1D4ED8]"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-[#5C4033]">Password</label>
-              <input
-                type="password"
-                required
-                value={loginForm.password}
-                onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                placeholder="••••••••"
-                className="w-full rounded-xl border border-[#8B5A2B]/20 bg-[#FBF8F1] px-4 py-3 text-sm text-[#2B1D14] outline-none focus:border-[#1D4ED8]"
-              />
+              <label className="mb-1.5 block text-xs font-bold text-[#5C4033]">
+                Admin Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showLoginPassword ? 'text' : 'password'}
+                  required
+                  autoFocus
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Enter admin password"
+                  className="w-full rounded-xl border border-[#8B5A2B]/20 bg-[#FBF8F1] py-3 pr-11 pl-4 text-sm text-[#2B1D14] outline-none focus:border-[#1D4ED8]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowLoginPassword((s) => !s)}
+                  aria-label="Toggle password visibility"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-[#7A6252] hover:text-[#1D4ED8]"
+                >
+                  {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             <button
               type="submit"
               className="shimmer-btn w-full rounded-xl bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#8B5A2B] py-3.5 text-sm font-bold text-white shadow-lg"
             >
-              Sign In to Admin Panel
+              Unlock Admin Panel
             </button>
           </form>
 
           <div className="mt-6 rounded-2xl border border-[#002B8C]/15 bg-gradient-to-r from-[#EFF6FF] to-[#FBF5EA] p-4 text-xs text-[#5C4033]">
             <div className="flex items-center gap-2 font-bold text-[#002B8C]">
               <KeyRound className="h-4 w-4 text-[#D91E18]" />
-              <span>Password-Protected Administrator Gate</span>
+              <span>Password-Only Admin Access</span>
             </div>
             <p className="mt-1.5 leading-relaxed">
-              Enter your Blue-Pak Admin email and password to manage products, orders, hero slides,
-              store settings, and security credentials.
+              No username required. Default password is{' '}
+              <span className="font-mono-tech font-bold text-[#002B8C]">bluepak123</span> — you can
+              change it anytime inside Store Settings.
             </p>
           </div>
         </div>
