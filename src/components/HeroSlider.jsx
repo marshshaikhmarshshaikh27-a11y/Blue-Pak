@@ -28,7 +28,7 @@ const FALLBACK_SLIDES = [
     eyebrow: '100% PURE DAIRY CREAM • HALF LITER & FULL LITER',
     title: 'RICH & VELVETY BLUE-PAK CREAM',
     subtitle:
-      'Churned from pure farm-fresh milk into thick, luminous dairy cream for decadent desserts and gourmet shakes.',
+      'Churned from pure farm-fresh milk into thick, luminous dairy cream for decadent desserts and patisserie creations.',
     cta_text: 'EXPLORE CREAM',
     image_url: '/images/hero-cream.jpg',
     theme_accent: '#F59E0B',
@@ -56,8 +56,9 @@ const FALLBACK_SLIDES = [
 ];
 
 /**
- * 100% Full-Screen Responsive Continuous Auto Slider with left-aligned vivid gradient floating text
- * and mobile touch-swipe support.
+ * Responsive Continuous Auto Slider:
+ * - Mobile (< md): Dedicated uncropped image stage on top + crisp left-aligned gradient copy & controls below.
+ * - Desktop (md+): 100% Full-screen continuous horizontal slider with left-aligned vivid gradient floating text.
  */
 export default function HeroSlider({
   slides = [],
@@ -105,35 +106,62 @@ export default function HeroSlider({
       id="hero"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative h-[86vh] min-h-[520px] w-full overflow-hidden bg-[#F7F1E5] sm:h-screen sm:min-h-[640px]"
+      className="relative w-full overflow-hidden bg-gradient-to-br from-[#140C07] via-[#0B1D4A] to-[#2B1D14] pt-[66px] md:h-screen md:min-h-[640px] md:pt-0"
     >
-      <Hero3DCanvas accentColor={current?.theme_accent || '#C58B46'} slideIndex={activeIndex} />
-
-      {/* 100% Full-Screen Continuous Sliding Track */}
-      <div
-        className="flex h-full w-full transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        style={{ transform: `translateX(-${activeIndex * 100}%)` }}
-      >
-        {safeSlides.map((slide, idx) => (
-          <div key={slide.id || idx} className="relative h-full w-full shrink-0 overflow-hidden">
-            <img
-              src={slide.image_url}
-              alt={slide.title}
-              className="h-full w-full object-cover object-center"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#170E08]/80 via-[#170E08]/45 to-transparent" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#170E08]/60 via-transparent to-[#0F172A]/25" />
-          </div>
-        ))}
+      {/* Subtle 3D Canvas on Desktop */}
+      <div className="hidden md:block">
+        <Hero3DCanvas accentColor={current?.theme_accent || '#C58B46'} slideIndex={activeIndex} />
       </div>
 
-      {/* LEFT-ALIGNED VIVID GRADIENT FLOATING TEXT (MOBILE-FRIENDLY PADDING) */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-30 flex items-center px-5 pt-10 sm:px-16 sm:pt-0 lg:px-24">
-        <div
-          className="pointer-events-auto max-w-[330px] text-left sm:max-w-xl lg:max-w-2xl"
-          style={{ filter: 'drop-shadow(0 6px 20px rgba(0, 0, 0, 0.6))' }}
-        >
-          <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold tracking-[0.18em] uppercase sm:gap-2 sm:text-xs sm:tracking-[0.28em]">
+      {/* MOBILE SLIDER STAGE (Uncropped image + clean copy below) */}
+      <div className="md:hidden">
+        <div className="relative w-full overflow-hidden bg-[#0F172A]">
+          <div
+            className="flex w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+          >
+            {safeSlides.map((slide, idx) => (
+              <div
+                key={`mob-${slide.id || idx}`}
+                className="relative flex aspect-[4/3] w-full shrink-0 items-center justify-center overflow-hidden bg-[#16100C]"
+              >
+                <img
+                  src={slide.image_url}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-xl"
+                />
+                <img
+                  src={slide.image_url}
+                  alt={slide.title}
+                  className="relative z-10 h-full w-full object-contain"
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Mobile Edge Arrows */}
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous Slide"
+            className="absolute top-1/2 left-2.5 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-black/45 text-white backdrop-blur-md"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next Slide"
+            className="absolute top-1/2 right-2.5 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-black/45 text-white backdrop-blur-md"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Mobile Left-Aligned Vivid Gradient Copy */}
+        <div className="px-5 pt-5 pb-7 text-left">
+          <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold tracking-[0.16em] uppercase">
             <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#FDE047]" />
             <span
               className="bg-clip-text text-transparent"
@@ -146,7 +174,7 @@ export default function HeroSlider({
           </div>
 
           <h1
-            className="font-serif-display mt-2.5 bg-clip-text text-2xl leading-[1.08] font-extrabold tracking-wide text-transparent uppercase sm:mt-3 sm:text-5xl lg:text-6xl"
+            className="font-serif-display mt-2 bg-clip-text text-2xl leading-tight font-extrabold tracking-wide text-transparent uppercase"
             style={{
               backgroundImage:
                 'linear-gradient(95deg, #FFFFFF 0%, #7DD3FC 34%, #FDE047 68%, #F59E0B 100%)',
@@ -156,7 +184,7 @@ export default function HeroSlider({
           </h1>
 
           <p
-            className="mt-2.5 max-w-xl bg-clip-text text-xs leading-relaxed font-semibold text-transparent sm:mt-4 sm:text-base lg:text-lg"
+            className="mt-2 bg-clip-text text-xs leading-relaxed font-semibold text-transparent"
             style={{
               backgroundImage: 'linear-gradient(90deg, #FFFDF8 0%, #BAE6FD 52%, #FDE68A 100%)',
             }}
@@ -164,11 +192,11 @@ export default function HeroSlider({
             {current?.subtitle}
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3.5">
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={onNavigateCollection}
-              className="shimmer-btn inline-flex items-center gap-2 border border-[#FFFDF8]/75 bg-white/15 px-4 py-2.5 text-[10px] font-bold tracking-[0.15em] text-[#FFFDF8] uppercase backdrop-blur-sm transition hover:bg-[#FFFDF8] hover:text-[#2B1D14] sm:px-6 sm:py-3 sm:text-xs sm:tracking-[0.2em]"
+              className="shimmer-btn inline-flex items-center gap-1.5 border border-[#FFFDF8]/75 bg-white/15 px-4 py-2.5 text-[10px] font-bold tracking-[0.14em] text-[#FFFDF8] uppercase"
             >
               [ COLLECTION ]
             </button>
@@ -176,51 +204,149 @@ export default function HeroSlider({
             <button
               type="button"
               onClick={() => (linkedProduct ? onSelectProduct(linkedProduct) : onNavigateCollection())}
-              className="shimmer-btn inline-flex items-center gap-2 border border-[#FDE68A]/85 bg-gradient-to-r from-[#2563EB]/90 via-[#8B5A2B]/90 to-[#D49B54]/95 px-4 py-2.5 text-[10px] font-bold tracking-[0.15em] text-[#FFFDF8] uppercase shadow-xl backdrop-blur-sm transition hover:brightness-110 sm:px-6 sm:py-3 sm:text-xs sm:tracking-[0.2em]"
+              className="shimmer-btn inline-flex items-center gap-1.5 border border-[#FDE68A]/85 bg-gradient-to-r from-[#2563EB] via-[#8B5A2B] to-[#D49B54] px-4 py-2.5 text-[10px] font-bold tracking-[0.14em] text-[#FFFDF8] uppercase shadow-lg"
             >
               <span>[ {current?.cta_text || 'VIEW PRODUCT'} ]</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
+
+          {/* Mobile Pill Dots */}
+          <div className="mt-5 flex items-center justify-center gap-2">
+            {safeSlides.map((slide, idx) => {
+              const active = idx === activeIndex;
+              return (
+                <button
+                  key={`dot-m-${slide.id || idx}`}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  aria-label={`Slide ${idx + 1}`}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    active
+                      ? 'w-8 bg-gradient-to-r from-[#60A5FA] via-[#FFFDF8] to-[#FBBF24]'
+                      : 'w-2 bg-white/40'
+                  }`}
+                />
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Responsive Arrows: bottom corners on mobile so they never overlap text, centered on desktop */}
-      <button
-        type="button"
-        onClick={goPrev}
-        aria-label="Previous Slide"
-        className="absolute bottom-4 left-4 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-black/30 text-white backdrop-blur-md transition hover:scale-110 hover:bg-white hover:text-[#2B1D14] sm:top-1/2 sm:bottom-auto sm:left-5 sm:h-11 sm:w-11 sm:-translate-y-1/2"
-      >
-        <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
-      </button>
-      <button
-        type="button"
-        onClick={goNext}
-        aria-label="Next Slide"
-        className="absolute right-4 bottom-4 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-black/30 text-white backdrop-blur-md transition hover:scale-110 hover:bg-white hover:text-[#2B1D14] sm:top-1/2 sm:right-5 sm:bottom-auto sm:h-11 sm:w-11 sm:-translate-y-1/2"
-      >
-        <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
-      </button>
+      {/* DESKTOP 100% FULL-SCREEN SLIDER (md+) */}
+      <div className="relative hidden h-full w-full md:block">
+        <div
+          className="flex h-full w-full transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+        >
+          {safeSlides.map((slide, idx) => (
+            <div key={slide.id || idx} className="relative h-full w-full shrink-0 overflow-hidden">
+              <img
+                src={slide.image_url}
+                alt={slide.title}
+                className="h-full w-full object-cover object-center"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#170E08]/78 via-[#170E08]/40 to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#170E08]/55 via-transparent to-[#0F172A]/25" />
+            </div>
+          ))}
+        </div>
 
-      {/* Bottom Pill Dots */}
-      <div className="absolute inset-x-0 bottom-6 z-30 flex items-center justify-center gap-2 sm:gap-2.5">
-        {safeSlides.map((slide, idx) => {
-          const active = idx === activeIndex;
-          return (
-            <button
-              key={slide.id || idx}
-              type="button"
-              onClick={() => setActiveIndex(idx)}
-              aria-label={`Slide ${idx + 1}`}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                active
-                  ? 'w-8 bg-gradient-to-r from-[#60A5FA] via-[#FFFDF8] to-[#FBBF24] shadow-lg sm:w-10'
-                  : 'w-2 bg-white/55 hover:bg-white sm:w-2.5'
-              }`}
-            />
-          );
-        })}
+        {/* Left-Aligned Vivid Gradient Floating Text */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-30 flex items-center px-16 lg:px-24">
+          <div
+            className="pointer-events-auto max-w-xl text-left lg:max-w-2xl"
+            style={{ filter: 'drop-shadow(0 6px 20px rgba(0, 0, 0, 0.58))' }}
+          >
+            <div className="inline-flex items-center gap-2 text-xs font-extrabold tracking-[0.28em] uppercase">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#FDE047]" />
+              <span
+                className="bg-clip-text text-transparent"
+                style={{
+                  backgroundImage: 'linear-gradient(90deg, #93C5FD 0%, #FFFBEB 48%, #FBBF24 100%)',
+                }}
+              >
+                {current?.eyebrow}
+              </span>
+            </div>
+
+            <h1
+              className="font-serif-display mt-3 bg-clip-text text-5xl leading-[1.08] font-extrabold tracking-wide text-transparent uppercase lg:text-6xl"
+              style={{
+                backgroundImage:
+                  'linear-gradient(95deg, #FFFFFF 0%, #7DD3FC 34%, #FDE047 68%, #F59E0B 100%)',
+              }}
+            >
+              {current?.title}
+            </h1>
+
+            <p
+              className="mt-4 max-w-xl bg-clip-text text-base leading-relaxed font-semibold text-transparent lg:text-lg"
+              style={{
+                backgroundImage: 'linear-gradient(90deg, #FFFDF8 0%, #BAE6FD 52%, #FDE68A 100%)',
+              }}
+            >
+              {current?.subtitle}
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+              <button
+                type="button"
+                onClick={onNavigateCollection}
+                className="shimmer-btn inline-flex items-center gap-2 border border-[#FFFDF8]/75 bg-white/15 px-6 py-3 text-xs font-bold tracking-[0.2em] text-[#FFFDF8] uppercase backdrop-blur-sm transition hover:bg-[#FFFDF8] hover:text-[#2B1D14]"
+              >
+                [ COLLECTION ]
+              </button>
+
+              <button
+                type="button"
+                onClick={() => (linkedProduct ? onSelectProduct(linkedProduct) : onNavigateCollection())}
+                className="shimmer-btn inline-flex items-center gap-2 border border-[#FDE68A]/85 bg-gradient-to-r from-[#2563EB]/90 via-[#8B5A2B]/90 to-[#D49B54]/95 px-6 py-3 text-xs font-bold tracking-[0.2em] text-[#FFFDF8] uppercase shadow-xl backdrop-blur-sm transition hover:brightness-110"
+              >
+                <span>[ {current?.cta_text || 'VIEW PRODUCT'} ]</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop Left & Right Arrows */}
+        <button
+          type="button"
+          onClick={goPrev}
+          aria-label="Previous Slide"
+          className="absolute top-1/2 left-5 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-black/25 text-white backdrop-blur-md transition hover:scale-110 hover:bg-white hover:text-[#2B1D14]"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={goNext}
+          aria-label="Next Slide"
+          className="absolute top-1/2 right-5 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-black/25 text-white backdrop-blur-md transition hover:scale-110 hover:bg-white hover:text-[#2B1D14]"
+        >
+          <ChevronRight className="h-5 w-5" />
+        </button>
+
+        {/* Desktop Bottom Pill Dots */}
+        <div className="absolute inset-x-0 bottom-6 z-30 flex items-center justify-center gap-2.5">
+          {safeSlides.map((slide, idx) => {
+            const active = idx === activeIndex;
+            return (
+              <button
+                key={`dot-d-${slide.id || idx}`}
+                type="button"
+                onClick={() => setActiveIndex(idx)}
+                aria-label={`Slide ${idx + 1}`}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  active
+                    ? 'w-10 bg-gradient-to-r from-[#60A5FA] via-[#FFFDF8] to-[#FBBF24] shadow-lg'
+                    : 'w-2.5 bg-white/55 hover:bg-white'
+                }`}
+              />
+            );
+          })}
+        </div>
       </div>
     </section>
   );

@@ -165,6 +165,10 @@ export function seedDatabase() {
     insertSetting.run(k, v);
   }
 
+  // Ensure Shaks Cream is removed from any existing database
+  db.prepare("DELETE FROM products WHERE slug = 'shaks-cream' OR LOWER(name) LIKE '%shaks%'").run();
+  db.prepare("DELETE FROM order_items WHERE LOWER(product_name) LIKE '%shaks%'").run();
+
   const productCount = db.prepare('SELECT COUNT(*) AS count FROM products').get().count;
   if (productCount === 0) {
     const initialProducts = [
@@ -258,24 +262,6 @@ export function seedDatabase() {
         nutrition_json: JSON.stringify({ fat: '35%', stability: 'High Stiff Peaks', origin: 'UHT Pure Dairy Cream', sizes: 'Half & Full Liter' }),
         variants_json: JSON.stringify(CREAM_VARIANTS(520, 960)),
       },
-      {
-        name: 'Shaks Cream',
-        slug: 'shaks-cream',
-        category: 'Cream',
-        subtitle: 'Velvet Dessert, Shake & Culinary Pouring Cream',
-        description:
-          'Blue-Pak’s signature extra-thick Shaks Cream engineered for decadent milkshakes, fruit trifles, and gourmet desserts. Choose Half Liter (500ml) or Full Liter (1L).',
-        price: 490,
-        weight: 'Half Liter (500ml)',
-        badge: 'Signature Thick',
-        image_url: '/images/hero-cream.jpg',
-        stock: 150,
-        featured: 1,
-        rating: 4.9,
-        accent_color: '#B45309',
-        nutrition_json: JSON.stringify({ fat: '28%', texture: 'Rich Velvet Pour', origin: 'Homogenized Fresh Cream', sizes: 'Half & Full Liter' }),
-        variants_json: JSON.stringify(CREAM_VARIANTS(490, 920)),
-      },
     ];
 
     const insertProduct = db.prepare(`
@@ -335,9 +321,9 @@ export function seedDatabase() {
     insertSlide.run(
       '100% PURE DAIRY CREAM • HALF LITER & FULL LITER',
       'Rich & Velvety Blue-Pak Cream',
-      'Churned from pure farm-fresh milk into thick, luminous dairy cream — crafted for indulgent desserts, creamy shakes, and gourmet cooking.',
+      'Churned from pure farm-fresh milk into thick, luminous dairy cream — crafted for indulgent desserts and gourmet cooking.',
       'Explore Cream Series',
-      insertedIds['shaks-cream'],
+      insertedIds['whipping-cream'],
       '/images/hero-cream.jpg',
       '#F59E0B',
       3
@@ -411,7 +397,7 @@ export function seedDatabase() {
         daysAgo(2)
       );
       insertItem.run(o2.lastInsertRowid, insertedIds['unsalted-butter'], 'Unsalted Butter', 'Half Kg (500gm)', 1, 1180);
-      insertItem.run(o2.lastInsertRowid, insertedIds['shaks-cream'], 'Shaks Cream', 'Full Liter (1L)', 1, 920);
+      insertItem.run(o2.lastInsertRowid, insertedIds['whipping-cream'], 'Whipping Cream', 'Full Liter (1L)', 1, 960);
 
       const o3 = insertOrder.run(
         'BP-2026-1043',

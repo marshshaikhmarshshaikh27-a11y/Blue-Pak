@@ -105,28 +105,6 @@ export const DEFAULT_PRODUCTS = [
       { label: 'Full Liter (1L)', price: 960 },
     ],
   },
-  {
-    id: 6,
-    name: 'Shaks Cream',
-    slug: 'shaks-cream',
-    category: 'Cream',
-    subtitle: 'Velvet Dessert, Shake & Culinary Pouring Cream',
-    description:
-      'Blue-Pak’s signature extra-thick Shaks Cream engineered for decadent milkshakes, fruit trifles, and gourmet desserts. Choose Half Liter (500ml) or Full Liter (1L).',
-    price: 490,
-    weight: 'Half Liter (500ml)',
-    badge: 'Signature Thick',
-    image_url: '/images/hero-cream.jpg',
-    stock: 150,
-    featured: true,
-    rating: 4.9,
-    accent_color: '#B45309',
-    nutrition: { fat: '28%', texture: 'Rich Velvet Pour', origin: 'Homogenized Fresh Cream', sizes: 'Half & Full Liter' },
-    variants: [
-      { label: 'Half Liter (500ml)', price: 490 },
-      { label: 'Full Liter (1L)', price: 920 },
-    ],
-  },
 ];
 
 export const DEFAULT_SLIDES = [
@@ -157,9 +135,9 @@ export const DEFAULT_SLIDES = [
     eyebrow: '100% PURE DAIRY CREAM • HALF LITER & FULL LITER',
     title: 'RICH & VELVETY BLUE-PAK CREAM',
     subtitle:
-      'Churned from pure farm-fresh milk into thick, luminous dairy cream for decadent desserts and gourmet shakes.',
+      'Churned from pure farm-fresh milk into thick, luminous dairy cream for decadent desserts and patisserie creations.',
     cta_text: 'EXPLORE CREAM',
-    product_id: 6,
+    product_id: 5,
     image_url: '/images/hero-cream.jpg',
     theme_accent: '#F59E0B',
   },

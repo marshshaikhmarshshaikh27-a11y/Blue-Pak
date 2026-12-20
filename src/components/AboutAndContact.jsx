@@ -16,7 +16,7 @@ export function CraftsmanshipSection() {
     {
       icon: ChefHat,
       title: 'Patisserie & Chef Grade',
-      desc: 'Formulated for high-peak 35% whipping stability, flaky laminated pastry, and velvety Shaks Cream pours.',
+      desc: 'Formulated for high-peak 35% whipping stability, flaky laminated pastry, and velvety pure cream pours.',
     },
     {
       icon: Award,

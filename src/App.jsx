@@ -200,7 +200,7 @@ export default function App() {
           </div>
           <div>
             <h3 className="text-sm font-bold text-[#2B1D14]">Fresh Cream Pack Sizes</h3>
-            <p className="text-xs text-[#1D4ED8]">Whipping Cream &amp; Shaks Cream</p>
+            <p className="text-xs text-[#1D4ED8]">Pure Whipping Cream • 35% Dairy Fat</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
