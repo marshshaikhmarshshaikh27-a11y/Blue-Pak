@@ -171,9 +171,9 @@ export default function App() {
 
   const PackSizeGuide = () => (
     <div className="mt-8 grid gap-4 md:grid-cols-2">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#8B5A2B]/20 bg-gradient-to-r from-[#FFFDF8] to-[#F7ECE0] px-5 py-4 shadow-sm">
+      <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-[#8B5A2B]/20 bg-gradient-to-r from-[#FFFDF8] to-[#F7ECE0] px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:px-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B5A2B] to-[#C58B46] text-white">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B5A2B] to-[#C58B46] text-white">
             <Scale className="h-5 w-5" />
           </div>
           <div>
@@ -193,9 +193,9 @@ export default function App() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1D4ED8]/20 bg-gradient-to-r from-[#FFFDF8] to-[#E8F1FC] px-5 py-4 shadow-sm">
+      <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-[#1D4ED8]/20 bg-gradient-to-r from-[#FFFDF8] to-[#E8F1FC] px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:px-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#1E40AF] to-[#3B82F6] text-white">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1E40AF] to-[#3B82F6] text-white">
             <Droplets className="h-5 w-5" />
           </div>
           <div>
@@ -233,7 +233,7 @@ export default function App() {
   }
 
   return (
-    <div className="bg-luxury-canvas min-h-screen text-[#2B1D14]">
+    <div className="bg-luxury-canvas min-h-screen overflow-x-hidden text-[#2B1D14]">
       {loader.active && (
         <SplashIntro
           label={loader.label}
@@ -342,13 +342,13 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="relative">
+              <div className="relative w-full sm:w-auto">
                 <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#8B5A2B]" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search butter, cream..."
-                  className="w-56 rounded-full border border-[#8B5A2B]/20 bg-white/90 py-2 pr-4 pl-10 text-xs text-[#2B1D14] outline-none focus:border-[#1D4ED8]"
+                  className="w-full rounded-full border border-[#8B5A2B]/20 bg-white/90 py-2 pr-4 pl-10 text-xs text-[#2B1D14] outline-none focus:border-[#1D4ED8] sm:w-56"
                 />
               </div>
             </div>
@@ -390,58 +390,20 @@ export default function App() {
         />
       )}
 
-      {/* Compact Premium Footer */}
-      <footer className="border-t border-[#002B8C]/12 bg-gradient-to-r from-[#FFFFFF] via-[#F2F6FF] to-[#F9F1E4] py-7">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col items-center justify-between gap-5 sm:flex-row">
-            {/* Official Logo + Tagline */}
-            <div className="flex items-center gap-3 text-center sm:text-left">
-              <div className="overflow-hidden rounded-xl border border-[#002B8C]/15 bg-white px-2 py-1 shadow-sm">
-                <img
-                  src="/images/bluepak-logo.jpg"
-                  alt="BLUE PAK® Butter"
-                  className="h-8 w-auto object-contain"
-                />
-              </div>
-              <div>
-                <div className="flex items-center justify-center gap-1.5 sm:justify-start">
-                  <span className="font-serif-display text-base font-black tracking-wide text-[#002B8C]">
-                    BLUE PAK®
-                  </span>
-                  <span className="font-serif-display text-xs font-bold italic text-[#D91E18]">
-                    Butter &amp; Cream
-                  </span>
-                </div>
-                <p className="text-[11px] font-medium text-[#5C4033]">
-                  Hyderabad COD Exclusive • Nationwide Online Pay • WhatsApp {settings.whatsapp_number || '03332820530'}
-                </p>
-              </div>
-            </div>
-
-            {/* Clean Quick Links (No Admin Link in Public Footer) */}
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold text-[#3E2723]">
-              {[
-                { id: 'home', label: 'Home' },
-                { id: 'collection', label: 'Products' },
-                { id: 'purity', label: 'Purity' },
-                { id: 'track-order', label: 'Track Order' },
-                { id: 'contact', label: 'Contact' },
-              ].map((link) => (
-                <button
-                  key={link.id}
-                  type="button"
-                  onClick={() => navigate(link.id)}
-                  className="rounded-full border border-[#002B8C]/10 bg-white/80 px-3 py-1 transition hover:border-[#002B8C] hover:text-[#002B8C]"
-                >
-                  {link.label}
-                </button>
-              ))}
-            </div>
+      <footer className="border-t border-[#8B5A2B]/15 bg-gradient-to-r from-[#F5EFE2] via-[#EBF2FC] to-[#F4E6CF] py-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-center sm:flex-row sm:px-6 sm:text-left lg:px-8">
+          <div>
+            <span className="font-serif-display bg-gradient-to-r from-[#1E3A8A] to-[#8B5A2B] bg-clip-text text-lg font-extrabold text-transparent">
+              BLUE-PAK DAIRY
+            </span>
+            <p className="mt-1 text-xs font-medium text-[#5C4033]">
+              Hyderabad COD Exclusive • Nationwide Online Payment • WhatsApp: {settings.whatsapp_number || '03332820530'}
+            </p>
           </div>
-
-          <div className="mt-4 flex flex-col items-center justify-between gap-2 border-t border-[#002B8C]/10 pt-3 text-[11px] font-medium text-[#7A6252] sm:flex-row">
-            <span>© {new Date().getFullYear()} Blue-Pak &amp; H.R Foods. 100% Pure Halal Dairy.</span>
-            <span>4°C Cold-Chain Express Delivery</span>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-[#5C4033]">
+            <button onClick={() => navigate('collection')} className="hover:text-[#1D4ED8]">Products</button>
+            <button onClick={() => navigate('track-order')} className="hover:text-[#1D4ED8]">Track Order</button>
+            <button onClick={() => navigate('contact')} className="hover:text-[#1D4ED8]">Contact</button>
           </div>
         </div>
       </footer>

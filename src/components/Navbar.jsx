@@ -1,11 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  ShoppingBag,
-  Menu,
-  X,
-  Search,
-  ChevronRight,
-} from 'lucide-react';
+import { ShoppingBag, Menu, X, Search, ChevronRight } from 'lucide-react';
 
 export default function Navbar({
   currentPage,
@@ -43,23 +37,24 @@ export default function Navbar({
       <div
         className={`transition-all duration-300 ${
           scrolled || currentPage !== 'home'
-            ? 'border-b border-[#002B8C]/12 bg-white/95 py-2 shadow-[0_10px_32px_rgba(0,43,140,0.08)] backdrop-blur-xl'
-            : 'border-b border-[#002B8C]/10 bg-white/88 py-2.5 shadow-sm backdrop-blur-xl'
+            ? 'border-b border-[#002B8C]/12 bg-white/95 py-3 shadow-[0_10px_30px_rgba(0,43,140,0.08)] backdrop-blur-xl'
+            : 'border-b border-[#002B8C]/10 bg-white/88 py-3.5 shadow-sm backdrop-blur-xl'
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          {/* Official BLUE PAK® Butter Logo (clean single element, zero clipping) */}
+          {/* Clean Text-Only BLUE-PAK Brand Wordmark (no image) */}
           <button
             type="button"
             onClick={() => handleNav('home')}
-            className="group flex shrink-0 items-center focus:outline-none"
+            className="group flex shrink-0 flex-col items-start text-left focus:outline-none"
             aria-label="Blue-Pak Home"
           >
-            <img
-              src="/images/bluepak-logo.jpg"
-              alt="BLUE PAK® Butter"
-              className="h-11 w-auto max-w-[140px] object-contain mix-blend-multiply transition-transform duration-200 group-hover:scale-[1.03] sm:h-12 sm:max-w-[165px]"
-            />
+            <span className="font-serif-display bg-gradient-to-r from-[#002B8C] via-[#1E40AF] to-[#8B5A2B] bg-clip-text text-xl font-black tracking-[0.1em] text-transparent transition group-hover:opacity-85 sm:text-2xl">
+              BLUE-PAK
+            </span>
+            <span className="text-[9px] font-bold tracking-[0.26em] text-[#7A4B2A] uppercase">
+              Pure Dairy &amp; Cream
+            </span>
           </button>
 
           {/* Center Nav Links */}
@@ -71,9 +66,9 @@ export default function Navbar({
                   key={item.id}
                   type="button"
                   onClick={() => handleNav(item.id)}
-                  className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide transition ${
+                  className={`whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold tracking-wide transition ${
                     active
-                      ? 'bg-gradient-to-r from-[#002B8C] to-[#D91E18] text-white shadow-sm'
+                      ? 'bg-gradient-to-r from-[#002B8C] to-[#8B5A2B] text-white shadow-sm'
                       : 'text-[#2B1D14] hover:bg-white hover:text-[#002B8C]'
                   }`}
                 >
@@ -83,7 +78,7 @@ export default function Navbar({
             })}
           </nav>
 
-          {/* Right Controls (No Admin Button) */}
+          {/* Right Controls */}
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {/* Search Pill */}
             <div className="hidden items-center rounded-full border border-[#002B8C]/15 bg-[#F8FAFF] py-1 pr-1 pl-3.5 md:flex">
@@ -96,13 +91,13 @@ export default function Navbar({
                   }
                 }}
                 placeholder="Search butter, cream..."
-                className="w-28 bg-transparent text-xs font-medium text-[#2B1D14] outline-none placeholder:text-[#7A6252] xl:w-40"
+                className="w-28 bg-transparent text-xs font-medium text-[#2B1D14] outline-none placeholder:text-[#7A6252] xl:w-44"
               />
               <button
                 type="button"
                 onClick={() => handleNav('collection')}
                 aria-label="Search products"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-r from-[#002B8C] to-[#D91E18] text-white shadow transition hover:scale-105"
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-r from-[#002B8C] to-[#8B5A2B] text-white shadow transition hover:scale-105"
               >
                 <Search className="h-3.5 w-3.5" />
               </button>
@@ -166,7 +161,7 @@ export default function Navbar({
                   }`}
                 >
                   <span>{item.label}</span>
-                  <ChevronRight className="h-4 w-4 text-[#D91E18]" />
+                  <ChevronRight className="h-4 w-4 text-[#8B5A2B]" />
                 </button>
               ))}
             </div>
