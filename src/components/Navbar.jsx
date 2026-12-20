@@ -5,8 +5,6 @@ import {
   X,
   Search,
   ChevronRight,
-  PackageSearch,
-  PhoneCall,
 } from 'lucide-react';
 
 export default function Navbar({
@@ -22,7 +20,7 @@ export default function Navbar({
   const [mobileMenu, setMobileMenu] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 30);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -31,8 +29,8 @@ export default function Navbar({
     { id: 'home', label: 'Home' },
     { id: 'collection', label: 'Products' },
     { id: 'purity', label: 'Purity' },
-    { id: 'track-order', label: 'Track Order', icon: PackageSearch },
-    { id: 'contact', label: 'Contact', icon: PhoneCall },
+    { id: 'track-order', label: 'Track Order' },
+    { id: 'contact', label: 'Contact' },
   ];
 
   const handleNav = (pageId) => {
@@ -45,43 +43,27 @@ export default function Navbar({
       <div
         className={`transition-all duration-300 ${
           scrolled || currentPage !== 'home'
-            ? 'border-b border-[#002B8C]/12 bg-gradient-to-r from-[#FFFFFF]/95 via-[#F2F6FF]/95 to-[#FFF9EE]/95 py-2 shadow-[0_12px_36px_rgba(0,43,140,0.09)] backdrop-blur-xl'
-            : 'border-b border-white/35 bg-gradient-to-r from-[#FFFFFF]/88 via-[#EEF4FF]/86 to-[#FCF5E8]/86 py-2.5 shadow-sm backdrop-blur-xl'
+            ? 'border-b border-[#002B8C]/12 bg-white/95 py-2 shadow-[0_10px_32px_rgba(0,43,140,0.08)] backdrop-blur-xl'
+            : 'border-b border-[#002B8C]/10 bg-white/88 py-2.5 shadow-sm backdrop-blur-xl'
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
-          {/* Official BLUE PAK® Butter Brand Logo */}
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          {/* Official BLUE PAK® Butter Logo (clean single element, zero clipping) */}
           <button
             type="button"
             onClick={() => handleNav('home')}
-            className="group flex shrink-0 items-center gap-2.5 text-left"
+            className="group flex shrink-0 items-center focus:outline-none"
+            aria-label="Blue-Pak Home"
           >
-            <div className="overflow-hidden rounded-xl border border-[#002B8C]/15 bg-white px-2 py-1 shadow-sm transition group-hover:scale-105">
-              <img
-                src="/images/bluepak-logo.jpg"
-                alt="BLUE PAK® Butter"
-                className="h-9 w-auto object-contain sm:h-10"
-              />
-            </div>
-            <div className="hidden xs:block sm:block">
-              <div className="flex items-start leading-none">
-                <span className="font-serif-display text-lg font-black tracking-wide text-[#002B8C] sm:text-xl">
-                  BLUE PAK
-                </span>
-                <span className="ml-0.5 text-[9px] font-bold text-[#002B8C]">®</span>
-              </div>
-              <div className="mt-0.5 flex items-center gap-1.5">
-                <span className="h-[1.5px] w-3 rounded-full bg-[#D91E18]" />
-                <span className="font-serif-display text-[11px] font-bold italic tracking-wider text-[#D91E18]">
-                  Butter &amp; Cream
-                </span>
-                <span className="h-[1.5px] w-3 rounded-full bg-[#D91E18]" />
-              </div>
-            </div>
+            <img
+              src="/images/bluepak-logo.jpg"
+              alt="BLUE PAK® Butter"
+              className="h-11 w-auto max-w-[140px] object-contain mix-blend-multiply transition-transform duration-200 group-hover:scale-[1.03] sm:h-12 sm:max-w-[165px]"
+            />
           </button>
 
           {/* Center Nav Links */}
-          <nav className="hidden items-center gap-1 rounded-full border border-[#002B8C]/12 bg-white/85 px-2 py-1 shadow-inner lg:flex">
+          <nav className="hidden items-center gap-1 rounded-full border border-[#002B8C]/12 bg-[#F6F9FF] px-1.5 py-1 lg:flex">
             {navItems.map((item) => {
               const active = currentPage === item.id;
               return (
@@ -89,10 +71,10 @@ export default function Navbar({
                   key={item.id}
                   type="button"
                   onClick={() => handleNav(item.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide transition ${
+                  className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide transition ${
                     active
                       ? 'bg-gradient-to-r from-[#002B8C] to-[#D91E18] text-white shadow-sm'
-                      : 'text-[#2B1D14] hover:bg-[#E7F0FB] hover:text-[#002B8C]'
+                      : 'text-[#2B1D14] hover:bg-white hover:text-[#002B8C]'
                   }`}
                 >
                   {item.label}
@@ -102,9 +84,9 @@ export default function Navbar({
           </nav>
 
           {/* Right Controls (No Admin Button) */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             {/* Search Pill */}
-            <div className="hidden items-center rounded-full border border-[#002B8C]/15 bg-white/95 py-1 pr-1 pl-3.5 shadow-sm md:flex">
+            <div className="hidden items-center rounded-full border border-[#002B8C]/15 bg-[#F8FAFF] py-1 pr-1 pl-3.5 md:flex">
               <input
                 value={searchQuery}
                 onChange={(e) => {
@@ -114,7 +96,7 @@ export default function Navbar({
                   }
                 }}
                 placeholder="Search butter, cream..."
-                className="w-32 bg-transparent text-xs font-medium text-[#2B1D14] outline-none placeholder:text-[#7A6252] xl:w-44"
+                className="w-28 bg-transparent text-xs font-medium text-[#2B1D14] outline-none placeholder:text-[#7A6252] xl:w-40"
               />
               <button
                 type="button"
@@ -130,7 +112,7 @@ export default function Navbar({
             <button
               type="button"
               onClick={onOpenCart}
-              className="shimmer-btn relative inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#002B8C] via-[#1E40AF] to-[#8B5A2B] px-3.5 py-2 text-xs font-bold text-white shadow-md transition hover:scale-[1.03] sm:px-4"
+              className="shimmer-btn relative inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-[#002B8C] via-[#1E40AF] to-[#8B5A2B] px-3.5 py-2 text-xs font-bold text-white shadow-md transition hover:scale-[1.03] sm:px-4"
             >
               <ShoppingBag className="h-4 w-4" />
               <span className="hidden sm:inline">
@@ -146,17 +128,16 @@ export default function Navbar({
               type="button"
               onClick={() => setMobileMenu((m) => !m)}
               aria-label="Toggle Menu"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#002B8C]/20 bg-white/90 text-[#002B8C] lg:hidden"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#002B8C]/20 bg-white text-[#002B8C] lg:hidden"
             >
               {mobileMenu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
 
-        {/* Responsive Mobile Drawer (No Admin Button) */}
+        {/* Responsive Mobile Drawer */}
         {mobileMenu && (
-          <div className="border-t border-[#002B8C]/12 bg-white/95 px-4 py-4 backdrop-blur-xl lg:hidden">
-            {/* Mobile Search */}
+          <div className="border-t border-[#002B8C]/12 bg-white/98 px-4 py-4 backdrop-blur-xl lg:hidden">
             <div className="mb-3 flex items-center rounded-xl border border-[#002B8C]/15 bg-[#F8FAFF] px-3 py-2 md:hidden">
               <Search className="mr-2 h-4 w-4 text-[#002B8C]" />
               <input

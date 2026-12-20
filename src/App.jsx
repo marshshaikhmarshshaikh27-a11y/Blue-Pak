@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Search, Sparkles, Check, ArrowRight, Scale, Droplets } from 'lucide-react';
+import { apiFetchJson } from './lib/api';
+import { DEFAULT_PRODUCTS, DEFAULT_SLIDES, DEFAULT_SETTINGS } from './data/defaultCatalog';
 import SplashIntro from './components/SplashIntro';
 import Navbar from './components/Navbar';
 import HeroSlider from './components/HeroSlider';
@@ -31,10 +33,10 @@ export default function App() {
     duration: 1800,
   });
 
-  const [products, setProducts] = useState([]);
-  const [slides, setSlides] = useState([]);
-  const [settings, setSettings] = useState({});
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(DEFAULT_PRODUCTS);
+  const [slides, setSlides] = useState(DEFAULT_SLIDES);
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [loading, setLoading] = useState(false);
 
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
@@ -57,14 +59,22 @@ export default function App() {
 
   const fetchStoreData = useCallback(async () => {
     try {
-      const [prodRes, slideRes, setRes] = await Promise.all([
-        fetch('/api/products'),
-        fetch('/api/hero-slides'),
-        fetch('/api/settings'),
+      const [prodRes, slideRes, setRes] = await Promise.allSettled([
+        apiFetchJson('/api/products'),
+        apiFetchJson('/api/hero-slides'),
+        apiFetchJson('/api/settings'),
       ]);
-      if (prodRes.ok) setProducts((await prodRes.json()).products || []);
-      if (slideRes.ok) setSlides((await slideRes.json()).slides || []);
-      if (setRes.ok) setSettings((await setRes.json()).settings || {});
+      if (prodRes.status === 'fulfilled' && Array.isArray(prodRes.value?.products) && prodRes.value.products.length > 0) {
+        setProducts(prodRes.value.products);
+      }
+      if (slideRes.status === 'fulfilled' && Array.isArray(slideRes.value?.slides) && slideRes.value.slides.length > 0) {
+        setSlides(slideRes.value.slides);
+      }
+      if (setRes.status === 'fulfilled' && setRes.value?.settings) {
+        setSettings((prev) => ({ ...prev, ...setRes.value.settings }));
+      }
+    } catch {
+      // Keep built-in catalog fallback active if API is unreachable
     } finally {
       setLoading(false);
     }

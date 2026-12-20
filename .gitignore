@@ -1,8 +1,8 @@
 node_modules/
-dist/
-data/
-public/uploads/*
-!public/uploads/.gitkeep
+/dist/
+/data/
+/public/uploads/*
+!/public/uploads/.gitkeep
 .env
 *.log
 .DS_Store
