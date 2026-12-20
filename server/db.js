@@ -174,10 +174,12 @@ export function seedDatabase() {
     insertSetting.run(k, v);
   }
 
-  // Ensure Shaks Cream & old Shaks Cream hero slides are completely removed
+  // Ensure Shaks Cream & Whipping Prime Cream hero slides are removed from any existing DB
   db.prepare("DELETE FROM products WHERE slug = 'shaks-cream' OR LOWER(name) LIKE '%shaks%'").run();
   db.prepare("DELETE FROM order_items WHERE LOWER(product_name) LIKE '%shaks%'").run();
-  db.prepare("DELETE FROM hero_slides WHERE image_url = '/images/hero-cream.jpg' OR LOWER(title) LIKE '%shaks%'").run();
+  db.prepare(
+    "DELETE FROM hero_slides WHERE image_url IN ('/images/hero-cream.jpg', '/images/whipping-cream-prime.jpg') OR LOWER(title) LIKE '%shaks%' OR LOWER(title) LIKE '%prime whipping%'"
+  ).run();
 
   const productCount = db.prepare('SELECT COUNT(*) AS count FROM products').get().count;
   if (productCount === 0) {
@@ -337,16 +339,6 @@ export function seedDatabase() {
       1
     );
     insertSlide.run(
-      'GOLDEN PRIME WHIP • EXTRA OVER-RUN',
-      'Prime Whipping Topping Cream',
-      'For the professionals — extra over-run, high heat-resistance whipping cream for bakery cakes and desserts.',
-      'Explore Whipping Cream',
-      insertedIds['whipping-cream'],
-      '/images/whipping-cream-prime.jpg',
-      '#9333EA',
-      2
-    );
-    insertSlide.run(
       'H.R FOODS • 1000GMS UNSALTED BUTTER BLEND',
       'HR Foods Pure Butter Blend',
       'Made from daily gathered cream and properly pasteurized for flaky croissants, cookies, muffins, and artisan pastries.',
@@ -354,7 +346,7 @@ export function seedDatabase() {
       insertedIds['unsalted-butter'],
       '/images/hero-hr-butter-blend.jpg',
       '#C58B46',
-      3
+      2
     );
     insertSlide.run(
       'H.R FOODS • 50GM TO 1 KG PURE BUTTER',
@@ -364,7 +356,7 @@ export function seedDatabase() {
       insertedIds['unsalted-butter'],
       '/images/hero-asli-butter.jpg',
       '#F4B942',
-      4
+      3
     );
     insertSlide.run(
       'SIGNATURE BREAKFAST RESERVE • SALTED & UNSALTED',
@@ -374,7 +366,7 @@ export function seedDatabase() {
       insertedIds['salted-butter'],
       '/images/hero-bluepak-butter.jpg',
       '#60A5FA',
-      5
+      4
     );
 
     const daysAgo = (days) =>
@@ -495,24 +487,6 @@ export function seedDatabase() {
           JSON.stringify(CREAM_VARIANTS(550, 1020))
         );
       goldWhipId = info.lastInsertRowid;
-    }
-
-    const primeSlide = db.prepare("SELECT id FROM hero_slides WHERE image_url = '/images/whipping-cream-prime.jpg'").get();
-    if (!primeSlide) {
-      const whipProd = db.prepare("SELECT id FROM products WHERE slug = 'whipping-cream'").get();
-      db.prepare(
-        `INSERT INTO hero_slides (eyebrow, title, subtitle, cta_text, product_id, image_url, theme_accent, sort_order, active)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`
-      ).run(
-        'GOLDEN PRIME WHIP • EXTRA OVER-RUN',
-        'Prime Whipping Topping Cream',
-        'For the professionals — extra over-run, high heat-resistance whipping cream for bakery cakes and desserts.',
-        'Explore Whipping Cream',
-        whipProd?.id || goldWhipId,
-        '/images/whipping-cream-prime.jpg',
-        '#9333EA',
-        2
-      );
     }
 
     const existing = db.prepare('SELECT id, category, price, variants_json FROM products').all();

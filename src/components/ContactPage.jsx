@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Phone, Mail, MapPin, MessageCircle, Send, CheckCircle2, Clock } from 'lucide-react';
+import { apiFetchJson } from '../lib/api';
 
 export default function ContactPage({ settings = {} }) {
   const [form, setForm] = useState({
@@ -20,15 +21,13 @@ export default function ContactPage({ settings = {} }) {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch('/api/inquiries', {
+      await apiFetchJson('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      if (res.ok) {
-        setSent(true);
-        setForm({ name: '', email: '', phone: '', business_name: '', message: '' });
-      }
+      setSent(true);
+      setForm({ name: '', email: '', phone: '', business_name: '', message: '' });
     } finally {
       setLoading(false);
     }

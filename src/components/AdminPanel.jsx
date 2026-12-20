@@ -22,6 +22,7 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react';
+import { apiFetchJson } from '../lib/api';
 
 const PRESET_IMAGES = [
   { label: 'Gold Whip Cream (1Kg)', url: '/images/hero-gold-whip.jpg' },
@@ -105,21 +106,21 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
   const loadAllAdminData = async (activeToken = token) => {
     if (!activeToken) return;
     const headers = { Authorization: `Bearer ${activeToken}` };
-    const [statsRes, prodRes, ordRes, slideRes, inqRes, setRes] = await Promise.all([
-      fetch('/api/admin/stats', { headers }),
-      fetch('/api/products'),
-      fetch('/api/admin/orders', { headers }),
-      fetch('/api/admin/hero-slides', { headers }),
-      fetch('/api/admin/inquiries', { headers }),
-      fetch('/api/settings'),
+    const [statsRes, prodRes, ordRes, slideRes, inqRes, setRes] = await Promise.allSettled([
+      apiFetchJson('/api/admin/stats', { headers }),
+      apiFetchJson('/api/products'),
+      apiFetchJson('/api/admin/orders', { headers }),
+      apiFetchJson('/api/admin/hero-slides', { headers }),
+      apiFetchJson('/api/admin/inquiries', { headers }),
+      apiFetchJson('/api/settings'),
     ]);
 
-    if (statsRes.ok) setStats(await statsRes.json());
-    if (prodRes.ok) setProducts((await prodRes.json()).products || []);
-    if (ordRes.ok) setOrders((await ordRes.json()).orders || []);
-    if (slideRes.ok) setSlides((await slideRes.json()).slides || []);
-    if (inqRes.ok) setInquiries((await inqRes.json()).inquiries || []);
-    if (setRes.ok) setSettingsForm((await setRes.json()).settings || {});
+    if (statsRes.status === 'fulfilled') setStats(statsRes.value);
+    if (prodRes.status === 'fulfilled') setProducts(prodRes.value.products || []);
+    if (ordRes.status === 'fulfilled') setOrders(ordRes.value.orders || []);
+    if (slideRes.status === 'fulfilled') setSlides(slideRes.value.slides || []);
+    if (inqRes.status === 'fulfilled') setInquiries(inqRes.value.inquiries || []);
+    if (setRes.status === 'fulfilled') setSettingsForm(setRes.value.settings || {});
   };
 
   useEffect(() => {
@@ -129,9 +130,9 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
         return;
       }
       try {
-        const res = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
-        if (!res.ok) throw new Error('Invalid session');
-        const data = await res.json();
+        const data = await apiFetchJson('/api/auth/me', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         setUser(data.user);
         await loadAllAdminData(token);
       } catch {
@@ -149,13 +150,11 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
     e.preventDefault();
     setLoginError('');
     try {
-      const res = await fetch('/api/auth/login', {
+      const data = await apiFetchJson('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: loginPassword }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Login failed');
       localStorage.setItem('bluepak_admin_token', data.token);
       setToken(data.token);
       setUser(data.user);
@@ -212,11 +211,26 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
         headers: { Authorization: `Bearer ${token}` },
         body: fd,
       });
-      const data = await res.json();
-      if (res.ok && data.url) {
+      const text = await res.text();
+      let data = null;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = null;
+      }
+      if (res.ok && data?.url) {
         setProductForm((prev) => ({ ...prev, image_url: data.url }));
         showToast('Image uploaded successfully');
+        return;
       }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setProductForm((prev) => ({ ...prev, image_url: reader.result }));
+          showToast('Image attached cleanly');
+        }
+      };
+      reader.readAsDataURL(file);
     } finally {
       setUploading(false);
     }
@@ -229,15 +243,11 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
       const isEdit = Boolean(editingProduct);
       const url = isEdit ? `/api/admin/products/${editingProduct.id}` : '/api/admin/products';
       const method = isEdit ? 'PUT' : 'POST';
-      const res = await fetch(url, {
+      await apiFetchJson(url, {
         method,
         headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(productForm),
       });
-      if (!res.ok) {
-        const d = await res.json();
-        throw new Error(d.error || 'Failed to save product');
-      }
       setModalOpen(false);
       await loadAllAdminData();
       if (onDataChanged) onDataChanged();
@@ -251,32 +261,28 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
 
   const handleDeleteProduct = async (id, name) => {
     if (!window.confirm(`Delete "${name}" from Blue-Pak catalog?`)) return;
-    const res = await fetch(`/api/admin/products/${id}`, {
+    await apiFetchJson(`/api/admin/products/${id}`, {
       method: 'DELETE',
       headers: authHeaders(),
     });
-    if (res.ok) {
-      await loadAllAdminData();
-      if (onDataChanged) onDataChanged();
-      showToast(`Deleted ${name}`);
-    }
+    await loadAllAdminData();
+    if (onDataChanged) onDataChanged();
+    showToast(`Deleted ${name}`);
   };
 
   const handleOrderStatus = async (orderId, status) => {
-    const res = await fetch(`/api/admin/orders/${orderId}`, {
+    await apiFetchJson(`/api/admin/orders/${orderId}`, {
       method: 'PATCH',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ status }),
     });
-    if (res.ok) {
-      await loadAllAdminData();
-      showToast(`Order status updated to ${status}`);
-    }
+    await loadAllAdminData();
+    showToast(`Order status updated to ${status}`);
   };
 
   const handleCreateSlide = async (e) => {
     e.preventDefault();
-    const res = await fetch('/api/admin/hero-slides', {
+    await apiFetchJson('/api/admin/hero-slides', {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
@@ -284,58 +290,50 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
         product_id: slideForm.product_id ? Number(slideForm.product_id) : null,
       }),
     });
-    if (res.ok) {
-      setSlideForm({
-        eyebrow: 'BLUE-PAK RESERVE',
-        title: '',
-        subtitle: '',
-        cta_text: 'EXPLORE PRODUCT',
-        product_id: '',
-        image_url: '/images/hero-cream.jpg',
-        theme_accent: '#C58B46',
-      });
-      await loadAllAdminData();
-      if (onDataChanged) onDataChanged();
-      showToast('Hero slide added!');
-    }
+    setSlideForm({
+      eyebrow: 'BLUE-PAK RESERVE',
+      title: '',
+      subtitle: '',
+      cta_text: 'EXPLORE PRODUCT',
+      product_id: '',
+      image_url: '/images/hero-gold-whip.jpg',
+      theme_accent: '#C58B46',
+    });
+    await loadAllAdminData();
+    if (onDataChanged) onDataChanged();
+    showToast('Hero slide added!');
   };
 
   const handleDeleteSlide = async (id) => {
-    const res = await fetch(`/api/admin/hero-slides/${id}`, {
+    await apiFetchJson(`/api/admin/hero-slides/${id}`, {
       method: 'DELETE',
       headers: authHeaders(),
     });
-    if (res.ok) {
-      await loadAllAdminData();
-      if (onDataChanged) onDataChanged();
-      showToast('Slide removed');
-    }
+    await loadAllAdminData();
+    if (onDataChanged) onDataChanged();
+    showToast('Slide removed');
   };
 
   const handleInquiryStatus = async (id, status) => {
-    const res = await fetch(`/api/admin/inquiries/${id}`, {
+    await apiFetchJson(`/api/admin/inquiries/${id}`, {
       method: 'PATCH',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ status }),
     });
-    if (res.ok) {
-      await loadAllAdminData();
-      showToast('Inquiry updated');
-    }
+    await loadAllAdminData();
+    showToast('Inquiry updated');
   };
 
   const handleSaveSettings = async (e) => {
     e.preventDefault();
-    const res = await fetch('/api/admin/settings', {
+    await apiFetchJson('/api/admin/settings', {
       method: 'PUT',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(settingsForm),
     });
-    if (res.ok) {
-      await loadAllAdminData();
-      if (onDataChanged) onDataChanged();
-      showToast('Store settings saved!');
-    }
+    await loadAllAdminData();
+    if (onDataChanged) onDataChanged();
+    showToast('Store settings saved!');
   };
 
   const handleChangePassword = async (e) => {
@@ -345,24 +343,22 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
       setPwStatus({ type: 'error', text: 'New password and confirmation do not match.' });
       return;
     }
-    const res = await fetch('/api/admin/change-password', {
-      method: 'POST',
-      headers: authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({
-        current_password: pwForm.current_password,
-        new_password: pwForm.new_password,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      const msg = data.error || 'Could not update password';
-      setPwStatus({ type: 'error', text: msg });
-      showToast(msg);
-      return;
+    try {
+      await apiFetchJson('/api/admin/change-password', {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          current_password: pwForm.current_password,
+          new_password: pwForm.new_password,
+        }),
+      });
+      setPwForm({ current_password: '', new_password: '', confirm_password: '' });
+      setPwStatus({ type: 'success', text: 'Admin password updated! Use your new password on next sign-in.' });
+      showToast('Admin password updated successfully!');
+    } catch (err) {
+      setPwStatus({ type: 'error', text: err.message });
+      showToast(err.message);
     }
-    setPwForm({ current_password: '', new_password: '', confirm_password: '' });
-    setPwStatus({ type: 'success', text: 'Admin password updated! Use your new password on next sign-in.' });
-    showToast('Admin password updated successfully!');
   };
 
   if (authChecking) {

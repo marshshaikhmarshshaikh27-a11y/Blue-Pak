@@ -13,6 +13,7 @@ import {
   Check,
   MapPin,
 } from 'lucide-react';
+import { apiFetchJson } from '../lib/api';
 
 const CITIES = [
   'Hyderabad',
@@ -83,7 +84,7 @@ export default function CheckoutPage({
     setSubmitting(true);
     setError('');
     try {
-      const res = await fetch('/api/orders', {
+      const data = await apiFetchJson('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -97,8 +98,6 @@ export default function CheckoutPage({
           })),
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not complete order.');
       setOrderResult(data.order);
       onClearCart();
       if (onOrderPlaced) onOrderPlaced();

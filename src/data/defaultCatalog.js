@@ -142,17 +142,6 @@ export const DEFAULT_SLIDES = [
     theme_accent: '#D97706',
   },
   {
-    id: 'prime-whip',
-    eyebrow: 'GOLDEN PRIME WHIP • EXTRA OVER-RUN',
-    title: 'PRIME WHIPPING TOPPING CREAM',
-    subtitle:
-      'For the professionals — extra over-run, high heat-resistance whipping cream for bakery cakes and desserts.',
-    cta_text: 'EXPLORE WHIPPING CREAM',
-    product_id: 5,
-    image_url: '/images/whipping-cream-prime.jpg',
-    theme_accent: '#9333EA',
-  },
-  {
     id: 'hr-butter-blend',
     eyebrow: 'H.R FOODS • 1000GMS UNSALTED BUTTER BLEND',
     title: 'HR FOODS PURE BUTTER BLEND',

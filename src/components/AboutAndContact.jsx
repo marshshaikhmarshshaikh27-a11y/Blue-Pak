@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Award, Snowflake, Droplets, ChefHat, Send, CheckCircle2 } from 'lucide-react';
+import { apiFetchJson } from '../lib/api';
 
 export function CraftsmanshipSection() {
   const pillars = [
@@ -78,15 +79,13 @@ export function WholesaleContactSection() {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await fetch('/api/inquiries', {
+      await apiFetchJson('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      if (res.ok) {
-        setSent(true);
-        setForm({ name: '', email: '', phone: '', business_name: '', message: '' });
-      }
+      setSent(true);
+      setForm({ name: '', email: '', phone: '', business_name: '', message: '' });
     } finally {
       setLoading(false);
     }

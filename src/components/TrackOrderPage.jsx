@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PackageSearch, CheckCircle2, Clock, Truck, Box, AlertCircle } from 'lucide-react';
+import { apiFetchJson } from '../lib/api';
 
 const STEPS = ['Pending', 'Processing', 'Shipped', 'Delivered'];
 
@@ -17,9 +18,7 @@ export default function TrackOrderPage({ initialQuery = '' }) {
     setError('');
     setSearched(true);
     try {
-      const res = await fetch(`/api/orders/track?q=${encodeURIComponent(clean)}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Order not found.');
+      const data = await apiFetchJson(`/api/orders/track?q=${encodeURIComponent(clean)}`);
       setOrders(data.orders || []);
     } catch (err) {
       setOrders([]);
