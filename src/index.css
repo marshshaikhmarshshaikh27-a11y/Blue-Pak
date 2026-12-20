@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bp-ivory: #fbf8f1;
+    --bp-cream: #f4ecdc;
+    --bp-mist-blue: #e7f0fb;
+    --bp-blue: #1d4ed8;
+    --bp-brown: #3e2723;
+    --bp-caramel: #b67b3e;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #fbf8f1 0%, #f3f7fc 48%, #f6efe2 100%);
+    color: #2b1d14;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+
+  .font-mono-tech {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Luxury Light Gradient Surfaces */
+.bg-luxury-canvas {
+  background: radial-gradient(circle at 12% 15%, rgba(219, 234, 254, 0.72), transparent 45%),
+              radial-gradient(circle at 88% 25%, rgba(245, 222, 189, 0.65), transparent 48%),
+              linear-gradient(160deg, #fcfaf4 0%, #f2f6fc 50%, #f7efe0 100%);
+}
+
+.bg-brand-gradient {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 38%, #8b5a2b 76%, #c58b46 100%);
+}
+
+@keyframes splashLogoPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.78) translateY(16px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.04) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes splashProgress {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+
+@keyframes shimmerSweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+
+.animate-splash-logo {
+  animation: splashLogoPop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-splash-bar {
+  animation: splashProgress 1.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.shimmer-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+}
+
+.shimmer-btn:hover::after {
+  animation: shimmerSweep 0.8s ease forwards;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f5efe2;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #2563eb, #8b5a2b);
+  border-radius: 9999px;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+body {
+  overflow-x: hidden;
+  margin: 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
