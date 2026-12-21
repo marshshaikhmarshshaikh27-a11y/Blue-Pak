@@ -175,6 +175,7 @@ app.post('/api/orders', (req, res) => {
     customer_phone,
     shipping_address,
     city,
+    payment_method,
     payment_channel,
     payment_reference,
     notes,
@@ -195,13 +196,20 @@ app.post('/api/orders', (req, res) => {
     ? Number(settings.delivery_fee_hyderabad || 0)
     : Number(settings.delivery_fee_other || 250);
 
-  const paymentMethod = isHyderabad ? 'Cash on Delivery' : 'Online Payment';
-  const resolvedChannel = isHyderabad ? 'Doorstep COD' : (payment_channel || '').trim();
-  const resolvedRef = isHyderabad ? '' : (payment_reference || '').trim();
+  const wantsOnline =
+    !isHyderabad ||
+    String(payment_method || '').toLowerCase() === 'online payment' ||
+    ['easypaisa', 'jazzcash', 'bank transfer', 'meezan bank transfer'].includes(
+      String(payment_channel || '').trim().toLowerCase()
+    );
 
-  if (!isHyderabad && (!resolvedChannel || !resolvedRef)) {
+  const paymentMethod = wantsOnline ? 'Online Payment' : 'Cash on Delivery';
+  const resolvedChannel = wantsOnline ? (payment_channel || '').trim() : 'Doorstep COD';
+  const resolvedRef = wantsOnline ? (payment_reference || '').trim() : '';
+
+  if (wantsOnline && (!resolvedChannel || !resolvedRef)) {
     return res.status(400).json({
-      error: 'For cities outside Hyderabad, please select an Online Payment channel and enter your Transaction Reference ID.',
+      error: 'Please select Easypaisa, JazzCash, or Bank Transfer and enter your Transaction Reference ID.',
     });
   }
 

@@ -58,12 +58,13 @@ const EMPTY_PRODUCT = {
 };
 
 export default function AdminPanel({ onBackToStore, onDataChanged }) {
-  const [token, setToken] = useState(() => localStorage.getItem('bluepak_admin_token') || '');
+  // Strictly private in-memory session: requires password every single time Admin Panel is opened
+  const [token, setToken] = useState('');
   const [user, setUser] = useState(null);
   const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
-  const [authChecking, setAuthChecking] = useState(Boolean(localStorage.getItem('bluepak_admin_token')));
+  const [authChecking, setAuthChecking] = useState(false);
 
   const [tab, setTab] = useState('growth');
   const [stats, setStats] = useState(null);
@@ -124,6 +125,11 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
   };
 
   useEffect(() => {
+    localStorage.removeItem('bluepak_admin_token');
+    sessionStorage.removeItem('bluepak_admin_token');
+  }, []);
+
+  useEffect(() => {
     const verify = async () => {
       if (!token) {
         setAuthChecking(false);
@@ -136,7 +142,6 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
         setUser(data.user);
         await loadAllAdminData(token);
       } catch {
-        localStorage.removeItem('bluepak_admin_token');
         setToken('');
         setUser(null);
       } finally {
@@ -155,7 +160,6 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: loginPassword }),
       });
-      localStorage.setItem('bluepak_admin_token', data.token);
       setToken(data.token);
       setUser(data.user);
       setLoginPassword('');
@@ -437,12 +441,11 @@ export default function AdminPanel({ onBackToStore, onDataChanged }) {
           <div className="mt-6 rounded-2xl border border-[#002B8C]/15 bg-gradient-to-r from-[#EFF6FF] to-[#FBF5EA] p-4 text-xs text-[#5C4033]">
             <div className="flex items-center gap-2 font-bold text-[#002B8C]">
               <KeyRound className="h-4 w-4 text-[#D91E18]" />
-              <span>Password-Only Admin Access</span>
+              <span>Private Administrator Lock</span>
             </div>
             <p className="mt-1.5 leading-relaxed">
-              No username required. Default password is{' '}
-              <span className="font-mono-tech font-bold text-[#002B8C]">bluepak123</span> — you can
-              change it anytime inside Store Settings.
+              For security, Admin Panel locks automatically every time you leave or reopen this page.
+              Enter your Admin Password to unlock.
             </p>
           </div>
         </div>
